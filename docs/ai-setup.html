@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Setup — Knowledge Graph</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Connect your own AI provider to Knowledge Graph: Claude subscription, GitHub Copilot, Anthropic API, OpenAI, Gemini, or free local Ollama / LM Studio.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121212;
+      --panel: #181818;
+      --panel2: #202020;
+      --border: #2e2e2e;
+      --fg: #e9e7e4;
+      --muted: #9a9791;
+      --accent: #e3b23c;
+      --good: #62b073;
+      --primary: #e9e7e4;
+      --primary-fg: #121212;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; color: var(--fg); }
+    .brand:hover { text-decoration: none; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--fg); text-decoration: none; }
+    .nav-links a.active { color: var(--accent); }
+    .hero { padding: 56px 0 36px; }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.25; margin: 0; }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); margin-bottom: 14px; }
+    .lead { color: var(--muted); font-size: 1.03rem; max-width: 700px; margin: 0 0 22px; }
+    .jump { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--fg);
+    }
+    .pill:hover { border-color: var(--accent); text-decoration: none; }
+    section { padding: 40px 0; border-top: 1px solid var(--border); }
+    section h2 { font-size: 1.55rem; margin-bottom: 14px; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    .muted { color: var(--muted); }
+    .callout {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+    .callout strong { color: var(--fg); }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      margin: 16px 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: left; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    th {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--panel2);
+    }
+    .provider {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      scroll-margin-top: 76px;
+    }
+    .provider-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .provider-head h3 { font-size: 1.3rem; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      background: var(--panel2);
+    }
+    .badge.free { color: var(--good); }
+    pre {
+      margin: 10px 0 16px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--panel2);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Knowledge Graph</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html#install">Install</a>
+        <a href="index.html#features">Features</a>
+        <a href="index.html#screenshots">Tour</a>
+        <a href="ai-setup.html" class="active">AI Setup</a>
+        <a href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="eyebrow">Bring Your Own AI · Zero Shared Keys</div>
+      <h1>Setting up the AI tutor</h1>
+      <p class="lead">
+        Each person connects one AI provider on their own machine &mdash; a Claude subscription, GitHub Copilot,
+        an API key, or a free local model in Ollama / LM Studio. No key is ever stored in the repository or in <code>kg.config.yaml</code>.
+      </p>
+      <div class="jump" aria-label="Jump to provider">
+        <a class="pill" href="#claude-code">1. Claude subscription</a>
+        <a class="pill" href="#copilot">2. GitHub Copilot</a>
+        <a class="pill" href="#anthropic">3. Claude API</a>
+        <a class="pill" href="#openai">4. OpenAI / Gemini</a>
+        <a class="pill" href="#local">5. Free Local (Ollama)</a>
+        <a class="pill" href="#troubleshooting">Troubleshooting</a>
+      </div>
+    </div>
+
+    <section id="compare">
+      <h2>Pick a provider</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Provider</th>
+              <th>You need</th>
+              <th>Cost</th>
+              <th>Cites your PDFs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><a href="#claude-code"><code>claude-code</code></a> (default)</td>
+              <td>Claude Pro/Max + Claude Code or Claude desktop app</td>
+              <td>Your Claude plan, no API key</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><a href="#copilot"><code>copilot</code></a></td>
+              <td>GitHub Copilot subscription + GitHub CLI</td>
+              <td>Your Copilot plan</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><a href="#anthropic"><code>anthropic</code></a></td>
+              <td>Claude API key</td>
+              <td>Pay per use</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><a href="#openai"><code>openai</code></a> (cloud)</td>
+              <td>OpenAI or Google Gemini API key</td>
+              <td>Pay per use (Gemini has a free tier)</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td><a href="#local"><code>openai</code></a> (local)</td>
+              <td>Ollama or LM Studio + a downloaded model</td>
+              <td><strong>Free</strong> &mdash; no account, works offline</td>
+              <td>Depends on model</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="muted">
+        All settings live under <code>tutor:</code> in <code>kg.config.yaml</code>. You can also override for a single run:
+      </p>
+      <pre><code>./kg serve --provider anthropic --model claude-sonnet-5-5   # Windows: .\kg.cmd serve --provider …</code></pre>
+
+      <div class="callout">
+        <strong>What works without AI?</strong> CLI commands (<code>kg check</code>, <code>next</code>, <code>review</code>,
+        <code>rate</code>, <code>search</code>, <code>ingest</code>, <code>build</code>, <code>judge</code>) and the static graph
+        (<code>build/graph.html</code>) work offline without any provider. <code>kg serve</code> requires one configured provider to start.
+      </div>
+    </section>
+
+    <section id="providers">
+      <h2>Step-by-step setup</h2>
+
+      <article class="provider" id="claude-code">
+        <div class="provider-head">
+          <h3>1. Claude subscription (<code>claude-code</code>)</h3>
+          <span class="badge">Default · No API key</span>
+        </div>
+        <p class="muted">Uses the Claude Code CLI signed in to your own Claude Pro/Max account. The app strips <code>ANTHROPIC_API_KEY</code> so it never bills an API key by surprise.</p>
+        <ol>
+          <li>Install Claude Code on its own or install the Claude desktop app (which bundles it).</li>
+          <li>Sign in once:
+            <pre><code>claude auth login</code></pre>
+          </li>
+          <li>Already the default in <code>kg.config.yaml</code>:
+            <pre><code>tutor:
+  provider: claude-code
+  model: sonnet          # sonnet | opus | haiku, or a full model id
+  # claude_path: /path/to/claude   # only if not found automatically</code></pre>
+          </li>
+        </ol>
+      </article>
+
+      <article class="provider" id="copilot">
+        <div class="provider-head">
+          <h3>2. GitHub Copilot (<code>copilot</code>)</h3>
+          <span class="badge">Book citations</span>
+        </div>
+        <ol>
+          <li>Install the optional Copilot SDK:
+            <pre><code>.\setup.ps1 -WithCopilot   # macOS/Linux: ./setup.sh --with-copilot</code></pre>
+          </li>
+          <li>Sign in with a GitHub account that has Copilot (or set <code>GH_TOKEN</code> / <code>GITHUB_TOKEN</code>):
+            <pre><code>gh auth login</code></pre>
+          </li>
+          <li>Set in <code>kg.config.yaml</code>:
+            <pre><code>tutor:
+  provider: copilot
+  model: claude-sonnet-5.5   # any model your Copilot plan offers</code></pre>
+          </li>
+        </ol>
+      </article>
+
+      <article class="provider" id="anthropic">
+        <div class="provider-head">
+          <h3>3. Claude API (<code>anthropic</code>)</h3>
+          <span class="badge">Book citations</span>
+        </div>
+        <ol>
+          <li>Create a key in the Anthropic Console and store it in an environment variable (never in a repo file):
+            <pre><code># Windows (PowerShell — then open a new terminal)
+setx ANTHROPIC_API_KEY "sk-ant-..."
+
+# macOS / Linux (add to ~/.zshrc or ~/.bashrc)
+export ANTHROPIC_API_KEY="sk-ant-..."</code></pre>
+          </li>
+          <li>Set in <code>kg.config.yaml</code>:
+            <pre><code>tutor:
+  provider: anthropic
+  model: claude-sonnet-5-5
+  # max_tokens: 16000        # raise if answers are cut off
+  # api_key_env: MY_KEY_VAR  # if using a custom env var name</code></pre>
+          </li>
+        </ol>
+      </article>
+
+      <article class="provider" id="openai">
+        <div class="provider-head">
+          <h3>4. OpenAI or Google Gemini (<code>openai</code>)</h3>
+          <span class="badge">Book citations</span>
+        </div>
+        <p class="muted">Works with any OpenAI-compatible API.</p>
+        <pre><code># Windows: setx OPENAI_API_KEY "..."
+export OPENAI_API_KEY="..."</code></pre>
+        <pre><code># OpenAI in kg.config.yaml
+tutor:
+  provider: openai
+  model: gpt-5                           # required for this provider
+  # base_url: https://api.openai.com/v1  # default</code></pre>
+        <pre><code># Google Gemini in kg.config.yaml (put your Gemini key in OPENAI_API_KEY)
+tutor:
+  provider: openai
+  model: gemini-2.5-flash
+  base_url: https://generativelanguage.googleapis.com/v1beta/openai/</code></pre>
+      </article>
+
+      <article class="provider" id="local">
+        <div class="provider-head">
+          <h3>5. Free local model (Ollama or LM Studio)</h3>
+          <span class="badge free">Free · Offline · Private</span>
+        </div>
+        <p class="muted">No account, no API key, nothing leaves your computer. Pick an 8B+ parameter model with tool-calling support for best results.</p>
+        <ol>
+          <li>Install <a href="https://ollama.com">Ollama</a> and pull a model:
+            <pre><code>ollama pull llama3.1</code></pre>
+          </li>
+          <li>Set in <code>kg.config.yaml</code> (no key needed when <code>base_url</code> is set):
+            <pre><code>tutor:
+  provider: openai
+  model: llama3.1
+  base_url: http://localhost:11434/v1   # LM Studio: http://localhost:1234/v1</code></pre>
+          </li>
+        </ol>
+        <p class="muted">If long lessons get cut off in Ollama, raise <code>num_ctx</code> for the model.</p>
+      </article>
+    </section>
+
+    <section id="verify">
+      <h2>Check that it works</h2>
+      <pre><code>.\kg.cmd serve --open   # macOS/Linux: ./kg serve --open</code></pre>
+      <p class="muted">
+        The terminal prints the active provider and model, and the Graph &amp; Tutor page shows them above the chat.
+        Click any concept and press <strong>Learn</strong> &mdash; a lesson should arrive in under a minute.
+      </p>
+      <p class="muted">Optional <code>kg.config.yaml</code> settings: <code>verify_answers: true</code> (second AI pass checks every quiz answer key) and <code>questions: 6</code>.</p>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>Troubleshooting</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Message</th>
+              <th>What to do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>couldn't find the Claude Code CLI</code></td>
+              <td>Install Claude Code or the Claude desktop app, or set <code>tutor.claude_path</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Claude Code isn't signed in</code></td>
+              <td>Run the <code>auth login</code> command printed in the error, then retry.</td>
+            </tr>
+            <tr>
+              <td><code>needs an API key: set ANTHROPIC_API_KEY</code> / <code>OPENAI_API_KEY</code></td>
+              <td>Set the env var in the terminal starting <code>kg serve</code> (open a new terminal after <code>setx</code> on Windows), or set <code>base_url</code> for a local server.</td>
+            </tr>
+            <tr>
+              <td><code>set tutor.model in kg.config.yaml</code></td>
+              <td>The <code>openai</code> provider has no default model &mdash; specify one.</td>
+            </tr>
+            <tr>
+              <td><code>GitHub Copilot didn't start</code> / <code>No GitHub OAuth token</code></td>
+              <td>Run <code>gh auth login</code> with a Copilot-enabled account and restart.</td>
+            </tr>
+            <tr>
+              <td><code>the model's answer was cut off</code></td>
+              <td>Retry, raise <code>max_tokens</code> (Claude API) or <code>num_ctx</code> (Ollama), or use a larger model.</td>
+            </tr>
+            <tr>
+              <td><code>the model returned malformed output</code></td>
+              <td>Retry; if using a small local model, switch to an 8B+ model.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy</h2>
+      <ul class="muted">
+        <li><strong style="color: var(--fg);">What goes to your provider:</strong> the relevant concept notes, your answers, and (when book search is enabled) short snippets from your PDFs.</li>
+        <li><strong style="color: var(--fg);">Local option:</strong> with Ollama or LM Studio, nothing leaves your machine.</li>
+        <li><strong style="color: var(--fg);">Where keys live:</strong> in your environment variables or your provider&rsquo;s own sign-in &mdash; never in the repository.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <div><a href="index.html">&larr; Back to Knowledge Graph</a></div>
+      <div>
+        <a href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph/releases/latest/download/cs-knowledge-graph.zip">Download ZIP</a> ·
+        <a href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
