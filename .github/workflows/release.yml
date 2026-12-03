@@ -1,0 +1,21 @@
+name: release
+on:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build clean ZIP archive
+        run: git archive --format=zip --prefix=cs-knowledge-graph/ HEAD -o cs-knowledge-graph.zip
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" cs-knowledge-graph.zip \
+            --title "Knowledge Graph ${GITHUB_REF_NAME}" \
+            --generate-notes

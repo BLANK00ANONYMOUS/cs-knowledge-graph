@@ -24,7 +24,7 @@ if [ "$WITH_COPILOT" = 1 ]; then
   step "install the Copilot SDK" "$PY" -m pip install --quiet -r requirements-copilot.txt
   step "download the Copilot runtime" "$PY" -m copilot download-runtime
 fi
-if [ "$HOOKS" = 1 ]; then
+if [ "$HOOKS" = 1 ] && [ -d .git ] && command -v git >/dev/null 2>&1; then
   # git will run .githooks/pre-commit on every commit in this clone. Read it first if you didn't write it.
   step "enable git hooks (.githooks/pre-commit: kg check + private-file guard)" git config core.hooksPath .githooks
 fi

@@ -25,7 +25,7 @@ if ($WithCopilot) {
     Step "install the Copilot SDK" { & $py -m pip install --quiet -r requirements-copilot.txt }
     Step "download the Copilot runtime" { & $py -m copilot download-runtime }
 }
-if (-not $NoHooks) {
+if (-not $NoHooks -and (Test-Path .git) -and (Get-Command git -ErrorAction SilentlyContinue)) {
     # This makes git run .githooks/pre-commit on every commit in this clone. Read it first if you didn't write it.
     Step "enable git hooks (.githooks/pre-commit: kg check + private-file guard)" { git config core.hooksPath .githooks }
 }

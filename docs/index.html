@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowledge Graph — Local CS &amp; Math Learning Environment</title>
+  <meta name="description" content="A local-first knowledge graph and AI tutor for computer science, systems, security, AI, and mathematics. Download and run locally in minutes.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #121212;
+      --panel: #181818;
+      --panel2: #202020;
+      --border: #2e2e2e;
+      --fg: #e9e7e4;
+      --muted: #9a9791;
+      --accent: #e3b23c;
+      --good: #62b073;
+      --primary: #e9e7e4;
+      --primary-fg: #121212;
+      --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+      position: sticky;
+      top: 0;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      z-index: 10;
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; color: var(--fg); }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--fg); text-decoration: none; }
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; margin: 0; }
+    h1 { font-size: clamp(2.1rem, 4.8vw, 3.3rem); max-width: 780px; margin: 0 auto 18px; }
+    .lead { max-width: 660px; margin: 0 auto 30px; color: var(--muted); font-size: 1.06rem; }
+    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      border: 1px solid var(--border);
+      background: var(--panel2);
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--muted); text-decoration: none; }
+    .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn.primary:hover { filter: brightness(1.06); }
+    .meta { font-size: 0.85rem; color: var(--muted); }
+    .hero-shot {
+      margin: 40px auto 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px #000a;
+      background: var(--panel);
+    }
+    .hero-shot img, .shot img { width: 100%; height: auto; display: block; }
+    section { padding: 56px 0; border-top: 1px solid var(--border); }
+    .section-head { margin-bottom: 28px; }
+    .section-head h2 { font-size: 1.75rem; margin-bottom: 8px; }
+    .section-head p { margin: 0; color: var(--muted); max-width: 680px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--panel2);
+      color: var(--fg);
+      border-color: var(--accent);
+    }
+    pre {
+      margin: 0;
+      padding: 18px 20px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      overflow-x: auto;
+      line-height: 1.65;
+    }
+    code { font-family: var(--mono); font-size: 0.88em; }
+    .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .shot {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .shot figcaption {
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--fg);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">Knowledge Graph</div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#install">Install</a>
+        <a href="#features">Features</a>
+        <a href="#screenshots">Tour</a>
+        <a href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph/blob/main/docs/ai-setup.md">AI Setup</a>
+        <a href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div class="eyebrow">Local-first · Plain Markdown · Open Source (MIT)</div>
+      <h1>A local knowledge graph &amp; AI tutor for CS and math.</h1>
+      <p class="lead">
+        Map what you know as a prerequisite graph of concepts across AI, security, systems, CS, and math.
+        Learn in bite-size lessons, quiz with confidence calibration, solve judged dev challenges, and keep
+        every note on your own machine.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph/releases/latest/download/cs-knowledge-graph.zip">
+          Download ZIP (v1.0.0)
+        </a>
+        <a class="btn" href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph">
+          View on GitHub
+        </a>
+      </div>
+      <div class="meta">Windows, macOS &amp; Linux · Requires Python 3.12+ · Bring your own Claude, Copilot, OpenAI, Gemini, or local Ollama</div>
+
+      <div class="hero-shot">
+        <img src="screenshots/03-graph.png" alt="Interactive prerequisite knowledge graph showing concepts and mastery levels">
+      </div>
+    </div>
+
+    <section id="install">
+      <div class="section-head">
+        <h2>Up and running in 3 steps</h2>
+        <p>No database server, no cloud account, and Git isn&rsquo;t required. Unzip anywhere and run setup.</p>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Operating system">
+        <button class="tab" role="tab" aria-selected="true" data-os="win">Windows (PowerShell)</button>
+        <button class="tab" role="tab" aria-selected="false" data-os="unix">macOS / Linux</button>
+      </div>
+
+      <pre id="cmd-win"># 1. Download and unzip cs-knowledge-graph.zip
+cd cs-knowledge-graph
+
+# 2. Create .venv, install dependencies, and build the graph
+.\setup.ps1
+
+# 3. Launch the local app (opens http://127.0.0.1:8765)
+.\kg.cmd serve --open</pre>
+
+      <pre id="cmd-unix" hidden># 1. Download and unzip cs-knowledge-graph.zip
+cd cs-knowledge-graph
+
+# 2. Create .venv, install dependencies, and build the graph
+./setup.sh
+
+# 3. Launch the local app (opens http://127.0.0.1:8765)
+./kg serve --open</pre>
+
+      <p class="meta" style="margin-top: 14px;">
+        First time connecting an AI provider? Read the step-by-step
+        <a href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph/blob/main/docs/ai-setup.md">AI setup guide</a>
+        (Claude subscription, GitHub Copilot, Claude/OpenAI/Gemini API, or free local Ollama / LM Studio).
+      </p>
+    </section>
+
+    <section id="features">
+      <div class="section-head">
+        <h2>What&rsquo;s inside</h2>
+        <p>Ships with ~80 CS, math, systems, security, and AI concepts plus 4 roadmaps &mdash; and grows with any topic you add.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h3>Today &amp; Spaced Review</h3>
+          <p>One next-best action each day: a 5/10/20-minute session mixing due reviews with a new concept whose prerequisites you&rsquo;ve mastered.</p>
+        </div>
+        <div class="card">
+          <h3>Prerequisite Graph</h3>
+          <p>See what&rsquo;s locked, ready, due, or mastered. Add any topic on demand and the tutor designs missing prerequisites without cycles.</p>
+        </div>
+        <div class="card">
+          <h3>Learn &amp; Calibrated Quizzes</h3>
+          <p>Short lessons with worked code examples, quick checks, and adaptive quizzes that score your reasoning and confidence before revealing answers.</p>
+        </div>
+        <div class="card">
+          <h3>Development Challenges</h3>
+          <p>Codeforces-style practical tasks (CLIs, parsers, stores, HTTP services) judged locally with hidden tests and Elo ratings across 13 languages.</p>
+        </div>
+        <div class="card">
+          <h3>Jobs &amp; Skill Gaps</h3>
+          <p>Paste a job description or pick a target role to see your readiness %, missing skills, and turn gaps into graph concepts in one click.</p>
+        </div>
+        <div class="card">
+          <h3>Local &amp; Private by Design</h3>
+          <p>Binds strictly to <code>127.0.0.1</code> with per-launch auth keys and CSP. Your Markdown vault, PDFs, and progress never leave your machine.</p>
+        </div>
+      </div>
+
+      <div class="pill-list" aria-label="Supported AI providers">
+        <span class="pill">Claude subscription (claude-code)</span>
+        <span class="pill">GitHub Copilot</span>
+        <span class="pill">Anthropic API</span>
+        <span class="pill">OpenAI / Gemini</span>
+        <span class="pill">Ollama / LM Studio (Free Local)</span>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <div class="section-head">
+        <h2>Inside the app</h2>
+        <p>Plain Markdown notes in <code>vault/</code> (Obsidian-compatible) paired with a fast local web interface.</p>
+      </div>
+
+      <div class="gallery">
+        <figure class="shot">
+          <img src="screenshots/01-today.png" alt="Today view with start-here checklist and daily study session" loading="lazy">
+          <figcaption>Today: daily session builder and start-here checklist.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/04-concept-path.png" alt="Selected concept highlighting its prerequisite path and lesson map" loading="lazy">
+          <figcaption>Prerequisite path highlighting and lesson map.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/08-lesson.png" alt="Bite-size lesson with worked example and quick check" loading="lazy">
+          <figcaption>Bite-size lessons with worked examples and quick checks.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/07-quiz.png" alt="Prediction card quiz with confidence slider and reasoning box" loading="lazy">
+          <figcaption>Adaptive quizzes with confidence calibration and reasoning feedback.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/09-challenges.png" alt="Development challenges page with track ratings and local judge" loading="lazy">
+          <figcaption>Hands-on development challenges across 13 languages.</figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/10-jobs.png" alt="Jobs and skill gap analysis showing readiness percentage" loading="lazy">
+          <figcaption>Role readiness and skill-gap mapping.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer>
+      <div>Knowledge Graph · MIT License</div>
+      <div>
+        <a href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph/releases/latest">Releases</a> ·
+        <a href="https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph">Source on GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const os = btn.dataset.os;
+        document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+        document.getElementById('cmd-win').hidden = os !== 'win';
+        document.getElementById('cmd-unix').hidden = os !== 'unix';
+      });
+    });
+  </script>
+</body>
+</html>

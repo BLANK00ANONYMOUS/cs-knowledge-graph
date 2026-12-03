@@ -39,15 +39,15 @@ full-text index for your books, and a small local web app. No database server, n
 
 ## Quick start
 
-**Requirements:** Windows 10/11 (the scripts are PowerShell; the app itself is cross-platform Python), Python 3.12+,
-Git, Chrome or Edge, and **one AI provider** (see [AI providers](#ai-providers)): by default your **Claude subscription**
-through the Claude Code CLI that ships with the Claude desktop app, no API key needed.
-Optional: a GitHub account for the Build page, compilers for the languages you want to practise.
+**Requirements:** Windows 10/11, macOS or Linux, Python 3.12+, Chrome or Edge, and **one AI provider** (see
+[AI providers](#ai-providers)): by default your **Claude subscription** through the Claude Code CLI that ships with
+the Claude desktop app, no API key needed. Optional: Git (only if cloning instead of downloading a ZIP), a GitHub
+account for the Build page, compilers for the languages you want to practise.
 
 ```powershell
-git clone https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph.git
+# Download & unzip the release (or: git clone https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph.git)
 cd cs-knowledge-graph
-.\setup.ps1                 # creates .venv, installs dependencies, turns on the git hooks, builds the graph
+.\setup.ps1                 # creates .venv, installs dependencies, builds the graph (enables git hooks in a clone)
 .\kg.cmd serve --open       # opens http://127.0.0.1:8765 with this launch's key — Today · Graph · Build · Challenges · Jobs
 ```
 
