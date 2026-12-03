@@ -45,7 +45,7 @@ the Claude desktop app, no API key needed. Optional: Git (only if cloning instea
 account for the Build page, compilers for the languages you want to practise.
 
 ```powershell
-# Download & unzip the release (or: git clone https://github.com/BLANK00ANONYMOUS/cs-knowledge-graph.git)
+# Download & unzip the release (or: git clone https://github.com/EmbracingLowLevel/cs-knowledge-graph.git)
 cd cs-knowledge-graph
 .\setup.ps1                 # creates .venv, installs dependencies, builds the graph (enables git hooks in a clone)
 .\kg.cmd serve --open       # opens http://127.0.0.1:8765 with this launch's key — Today · Graph · Build · Challenges · Jobs
